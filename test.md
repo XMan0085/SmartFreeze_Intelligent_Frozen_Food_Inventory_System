@@ -1,6 +1,6 @@
-# Production Management System – User Manual
+# 🏭 Production Management System – User Manual
 
-## Table of Contents
+## 📖 Table of Contents
 1. [Introduction](#introduction)  
    1.1 [System Overview](#system-overview)  
    1.2 [Who Should Use This Manual](#who-should-use-this-manual)  
@@ -18,44 +18,27 @@
    3.6 [Searching Products](#searching-products)  
    3.7 [Deleting a Product](#deleting-a-product)  
 4. [Raw Material Management](#raw-material-management)  
-   4.1 [Viewing Raw Materials](#viewing-raw-materials)  
-   4.2 [Adding a New Raw Material](#adding-a-new-raw-material)  
-   4.3 [Updating Raw Material Information](#updating-raw-material-information)  
-   4.4 [Stock Tracking](#stock-tracking)  
-   4.5 [Supply Status](#supply-status)  
-   4.6 [Deleting a Raw Material](#deleting-a-raw-material)  
 5. [Supplier Management](#supplier-management)  
-   5.1 [Viewing Suppliers](#viewing-suppliers)  
-   5.2 [Adding a New Supplier](#adding-a-new-supplier)  
-   5.3 [Updating Supplier Information](#updating-supplier-information)  
-   5.4 [Recording New Supply](#recording-new-supply)  
-   5.5 [Supply Status](#supply-status-1)  
-   5.6 [Searching Suppliers](#searching-suppliers)  
-   5.7 [Deleting a Supplier](#deleting-a-supplier)  
 6. [Production Operations](#production-operations)  
-   6.1 [Understanding Production Records](#understanding-production-records)  
-   6.2 [Recording a Production Batch](#recording-a-production-batch)  
 7. [Reports and Analytics](#reports-and-analytics)  
 8. [Troubleshooting](#troubleshooting)  
 
 ---
 
-## Introduction
+## 🏁 Introduction
 
-### System Overview
-The **Production Management System** is a web-based tool that helps manufacturing businesses efficiently manage:  
+### ⚙️ System Overview
+The **Production Management System** is a web-based tool to help manage:  
 
-- Products  
-- Raw materials  
-- Suppliers  
-- Production batches  
-- Inventory levels  
+- 🛒 Products  
+- 🌾 Raw materials  
+- 📦 Suppliers  
+- 🏭 Production batches  
+- 📊 Inventory levels  
 
-All data is stored securely in a central database and is accessible from any connected computer.
+> All data is stored securely in a central database and accessible from any connected computer.
 
-### Who Should Use This Manual
-This manual is intended for:  
-
+### 👥 Who Should Use This Manual
 - Production Managers  
 - Warehouse Supervisors  
 - Purchasing Officers  
@@ -64,33 +47,37 @@ This manual is intended for:
 - Production Planners  
 - Operations Managers  
 
-### System Features
-- Product catalogue management  
-- Raw material inventory tracking  
-- Supplier management  
-- Recipe (Bill of Materials) management  
-- Material delivery recording  
-- Production batch tracking  
-- Automatic inventory updates  
-- Comprehensive reports and analytics  
+### ✨ System Features
+- 📝 Product catalogue management  
+- 📦 Raw material inventory tracking  
+- 🤝 Supplier management  
+- 🧾 Recipe (Bill of Materials) management  
+- 🚚 Material delivery recording  
+- 🏷️ Production batch tracking  
+- 🔄 Automatic inventory updates  
+- 📈 Comprehensive reports and analytics  
 
 ---
 
-## Getting Started
+## 🖥️ Getting Started
 
-### Accessing the System
+### 🔑 Accessing the System
 1. Ensure **XAMPP** is installed and **Apache** & **MySQL** are running.  
 2. Open your browser (Chrome, Firefox, Safari, Edge).  
 3. Enter the system URL (e.g., `http://localhost/ffenterprise`).  
 
-> **Note:** The system will not work if Apache or MySQL are not running.
+> ⚠️ **Note:** The system will not work if Apache or MySQL are not running.
 
 ---
 
-### Understanding the Homepage
+### 🏠 Understanding the Homepage
 **Sections:**  
 
-**Header** – Quick access to modules: Product, Raw Material, Supplier, Production  
+**Header** – Quick access to modules:  
+- Product  
+- Raw Material  
+- Supplier  
+- Production  
 
 **System Overview** – Displays key statistics:
 
@@ -102,12 +89,12 @@ This manual is intended for:
 | Total Raw Materials | Number of raw materials |
 
 **Quick Actions:**  
-- View Product  
-- Add Product  
-- View Raw Material  
-- View Supplier  
-- Production Status  
-- Product Formula  
+- 🔍 View Product  
+- ➕ Add Product  
+- 📋 View Raw Material  
+- 👤 View Supplier  
+- 🏭 Production Status  
+- 🧾 Product Formula  
 
 **Recent Products:**  
 - Product name  
@@ -117,23 +104,23 @@ This manual is intended for:
 
 ---
 
-### Navigation Basics
+### 🧭 Navigation Basics
 **Modules Access:** Click header buttons.  
 
 **Common Buttons:**
 
-| Button | Action |
-|--------|--------|
-| Add New / Create | Add new record |
-| Update | Edit record |
-| Delete | Remove record |
-| Save | Confirm changes |
-| Cancel | Discard changes |
-| Search | Filter or find records |
+| Button | Icon | Action |
+|--------|------|--------|
+| Add New / Create | ➕ | Add new record |
+| Update | ✏️ | Edit record |
+| Delete | 🗑️ | Remove record |
+| Save | 💾 | Confirm changes |
+| Cancel | ❌ | Discard changes |
+| Search | 🔍 | Filter or find records |
 
 ---
 
-## Product Management
+## 🏷️ Product Management
 
 ### Viewing Products
 1. Click **Product** in the header.  
@@ -148,9 +135,9 @@ This manual is intended for:
 | Action | Update / Delete |
 
 **Stock Level Colors:**  
-- Green = Adequate  
-- Yellow = Low  
-- Red = Critical  
+- 🟢 Green = Adequate  
+- 🟡 Yellow = Low  
+- 🔴 Red = Critical  
 
 ---
 
@@ -162,12 +149,12 @@ This manual is intended for:
    - Initial Quantity*  
 3. Click **Save**.  
 
-**Alerts:**  
-- “Product name cannot be empty”  
-- “Price must be greater than zero”  
-- “Quantity must be zero or greater”  
+> ⚠️ Alerts:  
+> - “Product name cannot be empty”  
+> - “Price must be greater than zero”  
+> - “Quantity must be zero or greater”  
 
-**Success:** “Product Added”
+✅ Success: “Product Added”
 
 ---
 
@@ -176,13 +163,13 @@ This manual is intended for:
 2. Modify Product Name or Price.  
 3. Click **Save Changes**.  
 
-> Product Code cannot be changed. Quantity is updated automatically via production.
+> ❗ Product Code cannot be changed. Quantity updates automatically via production.
 
 ---
 
 ### Product Formula & Dashboard
-1. Click **Formula Dashboard**.  
-2. View raw materials required for the product.  
+1. Click **Formula Dashboard**  
+2. View raw materials required for the product  
 3. Add/Update Formula:  
    - Select product  
    - Select raw material  
@@ -197,6 +184,8 @@ This manual is intended for:
 | Max Production | Max units producible |
 | Action | Delete raw material |
 
+> 🔄 Changes reflect immediately.
+
 ---
 
 ### Product Status & History
@@ -207,20 +196,19 @@ This manual is intended for:
 
 ### Searching Products
 **Quick Search:** Product Code / Name  
-
 **Advanced Filter:** Filter by Code, Name, Production ID, Date range  
 
 ---
 
 ### Deleting a Product
-1. Click **Delete (🗑)**  
+1. Click **Delete (🗑️)**  
 2. Confirm: “Delete Product? This cannot be undone.”  
 
-> Only delete products no longer needed. Consider marking inactive instead.
+> ⚠️ Only delete products no longer needed. Consider marking inactive instead.
 
 ---
 
-## Raw Material Management
+## 🌾 Raw Material Management
 
 ### Viewing Raw Materials
 - Click **Raw Materials**  
@@ -233,7 +221,7 @@ This manual is intended for:
 2. Fill form: Name*, Type*, Description*, Unit of Measurement*  
 3. Click **Register Material**  
 
-**Success:** “Raw Material Added”
+✅ Success: “Raw Material Added”
 
 ---
 
@@ -242,7 +230,7 @@ This manual is intended for:
 - Modify Name, Type, Description  
 - Click **Update Material**  
 
-> Code & unit cannot be changed. Changes reflect in recipes.
+> ⚠️ Code & unit cannot be changed. Changes reflect in recipes.
 
 ---
 
@@ -266,7 +254,7 @@ This manual is intended for:
 
 ---
 
-## Supplier Management
+## 🤝 Supplier Management
 
 ### Viewing Suppliers
 - Click **Suppliers**  
@@ -279,7 +267,7 @@ This manual is intended for:
 2. Fill form: Name*, Address*, Phone*, Type*  
 3. Click **Register Supplier**  
 
-**Success:** “Registration Successful”
+✅ Success: “Registration Successful”
 
 ---
 
@@ -295,7 +283,7 @@ This manual is intended for:
 2. Select Supplier, Raw Material, Quantity  
 3. Click **Save**  
 
-**Success:** “Supply Record Successfully”
+✅ Success: “Supply Record Successfully”
 
 ---
 
@@ -315,7 +303,7 @@ This manual is intended for:
 
 ---
 
-## Production Operations
+## 🏭 Production Operations
 
 ### Understanding Production Records
 - Each record shows: Product, Quantity, Date, Materials consumed  
@@ -329,19 +317,19 @@ This manual is intended for:
 3. Enter quantity  
 4. Click **Start Production**  
 
-**Success:** “Production Completed”  
+✅ Success: “Production Completed”  
 
 > Recent production history shows product name, quantity, price, date.
 
 ---
 
-## Reports and Analytics
-- Generate reports for: Product inventory, Raw materials, Supplier deliveries, Production batches  
+## 📊 Reports and Analytics
+- Generate reports: Product inventory, Raw materials, Supplier deliveries, Production batches  
 - Export: PDF / Excel  
 
 ---
 
-## Troubleshooting
+## 🛠️ Troubleshooting
 - **Cannot access system:** Ensure Apache & MySQL are running  
 - **Data not updating:** Refresh page / clear cache  
 - **Cannot delete product/raw material/supplier:** Check dependencies
