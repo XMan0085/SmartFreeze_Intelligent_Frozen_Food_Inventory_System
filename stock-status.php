@@ -38,17 +38,25 @@ switch($sort_by) {
 
 // Enhanced SQL query with proper joins
 $stock_query = "
-SELECT 
+SELECT
     r.raw_code,
     r.name_raw,
     r.unit,
-    COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-    COALESCE(SUM(pr.quantity_needed * prod.quantity_produced), 0) AS total_used,
-    (COALESCE(SUM(sr.quantity), 0) - COALESCE(SUM(pr.quantity_needed * prod.quantity_produced), 0)) AS stock_balance
+    COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = r.raw_code), 0) AS total_supplied,
+    COALESCE((
+        SELECT SUM(pr.quantity_needed * p.quantity_produced)
+        FROM product_raw pr
+        JOIN production p ON p.product_code = pr.product_code
+        WHERE pr.raw_code = r.raw_code
+    ), 0) AS total_used,
+    COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = r.raw_code), 0)
+        - COALESCE((
+            SELECT SUM(pr.quantity_needed * p.quantity_produced)
+            FROM product_raw pr
+            JOIN production p ON p.product_code = pr.product_code
+            WHERE pr.raw_code = r.raw_code
+        ), 0) AS stock_balance
 FROM raw_material r
-LEFT JOIN supplier_raw sr ON r.raw_code = sr.raw_code
-LEFT JOIN product_raw pr ON r.raw_code = pr.raw_code
-LEFT JOIN production prod ON pr.product_code = prod.product_code
 ";
 
 // Add search filter if provided
@@ -62,7 +70,7 @@ if (!empty($search_term)) {
     $types .= 's';
 }
 
-$stock_query .= " GROUP BY r.raw_code, r.name_raw, r.unit ORDER BY " . $order_clause;
+$stock_query .= " ORDER BY " . $order_clause;
 
 // Prepare and execute query using prepared statement
 $stmt = mysqli_prepare($condb, $stock_query);

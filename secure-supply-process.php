@@ -171,15 +171,16 @@ try {
 
         // Calculate current stock balance (same as stock-status.php)
         $stock_calc_sql = "
-        SELECT 
-            COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-            COALESCE(SUM(pr.quantity_needed * prod.quantity_produced), 0) AS total_used
+        SELECT
+            COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = r.raw_code), 0) AS total_supplied,
+            COALESCE((
+                SELECT SUM(pr.quantity_needed * prod.quantity_produced)
+                FROM product_raw pr
+                JOIN production prod ON prod.product_code = pr.product_code
+                WHERE pr.raw_code = r.raw_code
+            ), 0) AS total_used
         FROM raw_material r
-        LEFT JOIN supplier_raw sr ON r.raw_code = sr.raw_code
-        LEFT JOIN product_raw pr ON r.raw_code = pr.raw_code
-        LEFT JOIN production prod ON pr.product_code = prod.product_code
         WHERE r.raw_code = ?
-        GROUP BY r.raw_code
         ";
         
         $stock_calc_stmt = mysqli_prepare($condb, $stock_calc_sql);
