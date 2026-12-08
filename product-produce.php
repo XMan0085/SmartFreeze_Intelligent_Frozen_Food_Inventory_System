@@ -28,7 +28,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
     
     $product_id = $_POST['product_id'];
-    $quantity_to_produce = floatval($_POST['quantity_to_produce']);
+    $quantity_to_produce = filter_var($_POST['quantity_to_produce'], FILTER_VALIDATE_FLOAT);
+    if ($quantity_to_produce === false || $quantity_to_produce <= 0) {
+        $_SESSION['error_type'] = 'general';
+        $_SESSION['error_message'] = 'Production quantity must be greater than zero.';
+        header("Location: product-produce.php?product_id=" . urlencode((string)$product_id));
+        exit;
+    }
     $produced_by = trim($_POST['produced_by']) ?: 'System';
     $notes = trim($_POST['notes']) ?: '';
     
@@ -52,21 +58,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         
         // Get product formula with CALCULATED stock balance (same as stock-status.php)
         $formula_query = "
-        SELECT 
-            pr.raw_code, 
+        SELECT
+            pr.raw_code,
             pr.quantity_needed,
-            rm.name_raw, 
+            rm.name_raw,
             rm.unit,
-            COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-            COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0) AS total_used,
-            (COALESCE(SUM(sr.quantity), 0) - COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0)) AS stock_balance
+            COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = pr.raw_code), 0) AS total_supplied,
+            COALESCE((
+                SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                FROM product_raw prm
+                JOIN production prod ON prod.product_code = prm.product_code
+                WHERE prm.raw_code = pr.raw_code
+            ), 0) AS total_used,
+            COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = pr.raw_code), 0)
+            - COALESCE((
+                SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                FROM product_raw prm
+                JOIN production prod ON prod.product_code = prm.product_code
+                WHERE prm.raw_code = pr.raw_code
+            ), 0) AS stock_balance
         FROM product_raw pr
         JOIN raw_material rm ON pr.raw_code = rm.raw_code
-        LEFT JOIN supplier_raw sr ON rm.raw_code = sr.raw_code
-        LEFT JOIN product_raw prm ON rm.raw_code = prm.raw_code
-        LEFT JOIN production prod ON prm.product_code = prod.product_code
         WHERE pr.product_code = ?
-        GROUP BY pr.raw_code, pr.quantity_needed, rm.name_raw, rm.unit
         ";
         
         $stmt = mysqli_prepare($condb, $formula_query);
@@ -227,21 +240,28 @@ if ($selected_product_id) {
         
         // Get formula with CALCULATED stock (same as stock-status.php)
         $formula_query = "
-        SELECT 
-            pr.raw_code, 
-            rm.name_raw, 
+        SELECT
+            pr.raw_code,
+            rm.name_raw,
             pr.quantity_needed,
             rm.unit,
-            COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-            COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0) AS total_used,
-            (COALESCE(SUM(sr.quantity), 0) - COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0)) AS stock_balance
+            COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = pr.raw_code), 0) AS total_supplied,
+            COALESCE((
+                SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                FROM product_raw prm
+                JOIN production prod ON prod.product_code = prm.product_code
+                WHERE prm.raw_code = pr.raw_code
+            ), 0) AS total_used,
+            COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = pr.raw_code), 0)
+            - COALESCE((
+                SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                FROM product_raw prm
+                JOIN production prod ON prod.product_code = prm.product_code
+                WHERE prm.raw_code = pr.raw_code
+            ), 0) AS stock_balance
         FROM product_raw pr
         JOIN raw_material rm ON pr.raw_code = rm.raw_code
-        LEFT JOIN supplier_raw sr ON rm.raw_code = sr.raw_code
-        LEFT JOIN product_raw prm ON rm.raw_code = prm.raw_code
-        LEFT JOIN production prod ON prm.product_code = prod.product_code
         WHERE pr.product_code = ?
-        GROUP BY pr.raw_code, rm.name_raw, pr.quantity_needed, rm.unit
         ORDER BY rm.name_raw
         ";
         

@@ -28,10 +28,11 @@ define('DB_PORT', 3306);
 define('DB_CHARSET', 'utf8mb4');
 
 // Environment detection
+$server_name = $_SERVER['SERVER_NAME'] ?? 'localhost';
 $is_development = (
-    $_SERVER['SERVER_NAME'] === 'localhost' || 
-    strpos($_SERVER['SERVER_NAME'], '.local') !== false ||
-    strpos($_SERVER['SERVER_NAME'], '127.0.0.1') !== false
+    $server_name === 'localhost' ||
+    strpos($server_name, '.local') !== false ||
+    strpos($server_name, '127.0.0.1') !== false
 );
 
 // In development, show errors

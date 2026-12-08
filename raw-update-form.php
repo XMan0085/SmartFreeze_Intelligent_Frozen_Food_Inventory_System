@@ -34,21 +34,28 @@ if (!preg_match('/^[A-Z0-9\-_]{3,20}$/i', $raw_id)) {
 
 // Fetch raw material data with CALCULATED stock (same as stock-status.php)
 $sql = "
-SELECT 
+SELECT
     r.raw_code,
     r.name_raw,
     r.material_type,
     r.description,
     r.unit,
-    COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-    COALESCE(SUM(pr.quantity_needed * prod.quantity_produced), 0) AS total_used,
-    (COALESCE(SUM(sr.quantity), 0) - COALESCE(SUM(pr.quantity_needed * prod.quantity_produced), 0)) AS stock_balance
+    COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = r.raw_code), 0) AS total_supplied,
+    COALESCE((
+        SELECT SUM(pr.quantity_needed * prod.quantity_produced)
+        FROM product_raw pr
+        JOIN production prod ON prod.product_code = pr.product_code
+        WHERE pr.raw_code = r.raw_code
+    ), 0) AS total_used,
+    COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = r.raw_code), 0)
+    - COALESCE((
+        SELECT SUM(pr.quantity_needed * prod.quantity_produced)
+        FROM product_raw pr
+        JOIN production prod ON prod.product_code = pr.product_code
+        WHERE pr.raw_code = r.raw_code
+    ), 0) AS stock_balance
 FROM raw_material r
-LEFT JOIN supplier_raw sr ON r.raw_code = sr.raw_code
-LEFT JOIN product_raw pr ON r.raw_code = pr.raw_code
-LEFT JOIN production prod ON pr.product_code = prod.product_code
 WHERE r.raw_code = ?
-GROUP BY r.raw_code, r.name_raw, r.material_type, r.description, r.unit
 LIMIT 1
 ";
 

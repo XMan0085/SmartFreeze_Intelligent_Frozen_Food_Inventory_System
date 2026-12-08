@@ -599,21 +599,28 @@ mysqli_stmt_close($stmt);
                                 <?php
                                 // Get raw materials with CALCULATED STOCK BALANCE
                                 $raw_query = "
-                                    SELECT 
+                                    SELECT
                                         rm.name_raw,
                                         rm.raw_code,
                                         rm.unit,
                                         pr.quantity_needed,
-                                        COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-                                        COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0) AS total_used,
-                                        (COALESCE(SUM(sr.quantity), 0) - COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0)) AS stock_balance
+                                        COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = rm.raw_code), 0) AS total_supplied,
+                                        COALESCE((
+                                            SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                                            FROM product_raw prm
+                                            JOIN production prod ON prod.product_code = prm.product_code
+                                            WHERE prm.raw_code = rm.raw_code
+                                        ), 0) AS total_used,
+                                        COALESCE((SELECT SUM(sr.quantity) FROM supplier_raw sr WHERE sr.raw_code = rm.raw_code), 0)
+                                        - COALESCE((
+                                            SELECT SUM(prm.quantity_needed * prod.quantity_produced)
+                                            FROM product_raw prm
+                                            JOIN production prod ON prod.product_code = prm.product_code
+                                            WHERE prm.raw_code = rm.raw_code
+                                        ), 0) AS stock_balance
                                     FROM product_raw pr
                                     JOIN raw_material rm ON pr.raw_code = rm.raw_code
-                                    LEFT JOIN supplier_raw sr ON rm.raw_code = sr.raw_code
-                                    LEFT JOIN product_raw prm ON rm.raw_code = prm.raw_code
-                                    LEFT JOIN production prod ON prm.product_code = prod.product_code
                                     WHERE pr.product_code = ?
-                                    GROUP BY rm.raw_code, rm.name_raw, rm.unit, pr.quantity_needed
                                     ORDER BY rm.name_raw
                                     LIMIT 5
                                 ";

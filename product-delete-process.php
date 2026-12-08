@@ -2,9 +2,14 @@
 session_start();
 include('connection.php');
 
-// Check if request method is GET
-if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+// Deletion is a state-changing POST operation.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     displayError('Invalid request method.', 'product-list.php');
+}
+
+if (empty($_POST['csrf_token']) || empty($_SESSION['csrf_token']) ||
+    !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    displayError('Security token mismatch. Please refresh the page and try again.', 'product-list.php');
 }
 
 // Check database connection
@@ -12,12 +17,12 @@ if (!isset($condb) || !$condb) {
     displayError('Database connection failed. Please try again later.', 'product-list.php');
 }
 
-// Validate GET parameter
-if (!isset($_GET['id']) || empty(trim($_GET['id']))) {
+// Validate POST parameter
+if (!isset($_POST['id']) || empty(trim($_POST['id']))) {
     displayError('No product selected for deletion.', 'product-list.php');
 }
 
-$product_code = trim($_GET['id']);
+$product_code = trim($_POST['id']);
 
 try {
     // Check if product exists

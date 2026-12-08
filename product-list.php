@@ -6,6 +6,10 @@ $page_title = "Product Management";
 include('header.php');
 include('connection.php');
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Error reporting for development (remove in production)
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
@@ -627,8 +631,22 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
                     });
                     
-                    // Redirect to delete process
-                    window.location.href = 'product-delete-process.php?id=' + encodeURIComponent(productCode);
+                    // Submit deletion securely via POST
+                    const form = document.createElement('form');
+                    form.method = 'POST';
+                    form.action = 'product-delete-process.php';
+                    const csrf = document.createElement('input');
+                    csrf.type = 'hidden';
+                    csrf.name = 'csrf_token';
+                    csrf.value = <?= json_encode($_SESSION['csrf_token']) ?>;
+                    const id = document.createElement('input');
+                    id.type = 'hidden';
+                    id.name = 'id';
+                    id.value = productCode;
+                    form.appendChild(csrf);
+                    form.appendChild(id);
+                    document.body.appendChild(form);
+                    form.submit();
                 }
             });
         });

@@ -6,6 +6,10 @@ $page_title = "Manage Product Formulas";
 include('header.php');
 include('connection.php');
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Function to safely output data
 function safe_output($data) {
     return htmlspecialchars($data ?? '', ENT_QUOTES, 'UTF-8');
@@ -13,39 +17,42 @@ function safe_output($data) {
 
 // Function to calculate dynamic stock for a raw material
 function get_raw_material_stock($condb, $raw_code) {
-    $query = "
-        SELECT 
-            COALESCE(SUM(sr.quantity), 0) AS total_supplied,
-            COALESCE(SUM(prm.quantity_needed * prod.quantity_produced), 0) AS total_used
-        FROM raw_material rm
-        LEFT JOIN supplier_raw sr ON rm.raw_code = sr.raw_code
-        LEFT JOIN product_raw prm ON rm.raw_code = prm.raw_code
-        LEFT JOIN production prod ON prm.product_code = prod.product_code
-        WHERE rm.raw_code = ?
-        GROUP BY rm.raw_code
-    ";
+    $supplied_stmt = mysqli_prepare($condb, "SELECT COALESCE(SUM(quantity), 0) FROM supplier_raw WHERE raw_code = ?");
+    mysqli_stmt_bind_param($supplied_stmt, "s", $raw_code);
+    mysqli_stmt_execute($supplied_stmt);
+    $supplied_result = mysqli_stmt_get_result($supplied_stmt);
+    $supplied_row = mysqli_fetch_row($supplied_result);
+    mysqli_stmt_close($supplied_stmt);
+
+    $used_stmt = mysqli_prepare($condb,
+        "SELECT COALESCE(SUM(pr.quantity_needed * p.quantity_produced), 0)
+         FROM product_raw pr
+         JOIN production p ON p.product_code = pr.product_code
+         WHERE pr.raw_code = ?");
+    mysqli_stmt_bind_param($used_stmt, "s", $raw_code);
+    mysqli_stmt_execute($used_stmt);
+    $used_result = mysqli_stmt_get_result($used_stmt);
+    $used_row = mysqli_fetch_row($used_result);
+    mysqli_stmt_close($used_stmt);
     
-    $stmt = mysqli_prepare($condb, $query);
-    mysqli_stmt_bind_param($stmt, "s", $raw_code);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-    $row = mysqli_fetch_assoc($result);
-    mysqli_stmt_close($stmt);
-    
-    if ($row) {
-        $stock_balance = floatval($row['total_supplied']) - floatval($row['total_used']);
-        return max(0, $stock_balance); // Never return negative stock
-    }
-    
-    return 0;
+    $stock_balance = floatval($supplied_row[0] ?? 0) - floatval($used_row[0] ?? 0);
+    return max(0, $stock_balance);
 }
 
 // Handle form submission for adding/updating formula
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    if (empty($_POST['csrf_token']) || empty($_SESSION['csrf_token']) ||
+        !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+        $error_message = "Security token mismatch. Please refresh the page and try again.";
+    } else {
     if ($_POST['action'] === 'add_formula') {
-        $product_code = $_POST['product_code'];
-        $raw_code = $_POST['raw_code'];
-        $quantity_needed = $_POST['quantity_needed'];
+        $product_code = trim($_POST['product_code'] ?? '');
+        $raw_code = trim($_POST['raw_code'] ?? '');
+        $quantity_needed = filter_var($_POST['quantity_needed'] ?? null, FILTER_VALIDATE_FLOAT);
+
+        if ($product_code === '' || $raw_code === '' || $quantity_needed === false || $quantity_needed <= 0) {
+            $error_message = "Please provide valid product, material, and quantity values.";
+        } else {
         
         // Check if combination already exists
         $check_stmt = mysqli_prepare($condb, "SELECT id FROM product_raw WHERE product_code = ? AND raw_code = ?");
@@ -70,9 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         }
         mysqli_stmt_close($check_stmt);
         mysqli_stmt_close($stmt);
+        }
         
     } elseif ($_POST['action'] === 'delete_formula') {
-        $formula_id = $_POST['formula_id'];
+        $formula_id = filter_var($_POST['formula_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($formula_id === false || $formula_id <= 0) {
+            $error_message = "Invalid formula identifier.";
+        } else {
         $stmt = mysqli_prepare($condb, "DELETE FROM product_raw WHERE id = ?");
         mysqli_stmt_bind_param($stmt, "i", $formula_id);
         
@@ -82,6 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             $error_message = "Error: " . mysqli_error($condb);
         }
         mysqli_stmt_close($stmt);
+        }
+    }
     }
 }
 
@@ -524,6 +537,7 @@ if ($selected_product_code) {
             <div class="card-body-modern">
                 <form method="POST" action="">
                     <input type="hidden" name="action" value="add_formula">
+                    <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="product_code" value="<?= $selected_product_code ?>">
                     
                     <div class="form-row-modern add-material">
@@ -619,6 +633,7 @@ if ($selected_product_code) {
                                         <td style="text-align: center;">
                                             <form method="POST" action="" style="display:inline;" onsubmit="return confirm('Delete this material from the formula?');">
                                                 <input type="hidden" name="action" value="delete_formula">
+                                                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                                 <input type="hidden" name="formula_id" value="<?= $formula['formula_id'] ?>">
                                                 <button type="submit" class="btn-modern btn-danger-modern" style="padding: 0.5rem 1rem;">
                                                     <i class="fas fa-trash"></i>
