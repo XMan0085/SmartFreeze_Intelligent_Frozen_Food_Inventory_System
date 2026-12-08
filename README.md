@@ -1,4 +1,4 @@
-# FF Enterprise - Frozen Food Management System
+# SmartFreeze - FF Enterprise Frozen Food Inventory System
 
 ![PHP](https://img.shields.io/badge/PHP-7.4+-777BB4?style=flat&logo=php)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?style=flat&logo=mysql)
@@ -59,7 +59,7 @@ A comprehensive web-based management system for frozen food enterprises, handlin
 
 ## 🛠️ Technology Stack
 
-- **Backend**: PHP 7.4+
+- **Backend**: PHP 7.4+ (PHP 8.2 validated)
 - **Database**: MySQL 8.0+
 - **Frontend**: HTML5, CSS3, JavaScript (ES6+)
 - **UI Components**: SweetAlert2, Font Awesome
@@ -67,7 +67,7 @@ A comprehensive web-based management system for frozen food enterprises, handlin
 
 ## 📋 Prerequisites
 
-- PHP 7.4 or higher
+- PHP 7.4 or higher; PHP 8.2 recommended
 - MySQL 8.0 or higher
 - Apache/Nginx web server
 - Web browser (Chrome, Firefox, Safari, Edge)
@@ -76,21 +76,41 @@ A comprehensive web-based management system for frozen food enterprises, handlin
 
 ### 1. Clone or Download the Project
 ```bash
-git clone https://github.com/yourusername/ff-enterprise.git
-cd ff-enterprise
+git clone https://github.com/XMan0085/SmartFreeze_Intelligent_Frozen_Food_Inventory_System.git
+cd SmartFreeze_Intelligent_Frozen_Food_Inventory_System
 ```
 
 ### 2. Database Setup
 
-Create a MySQL database and import the schema:
+Create a MySQL database. The repository does not currently include a bundled
+`database/schema.sql` file, so create the following application tables and
+columns before starting the system:
 
 ```sql
-CREATE DATABASE ff_enterprise;
-USE ff_enterprise;
-
--- Import your database schema
-SOURCE database/schema.sql;
+CREATE DATABASE ffenterprise;
+USE ffenterprise;
 ```
+
+Required tables:
+
+- `supplier`
+- `raw_material`
+- `supplier_raw`
+- `product`
+- `product_raw`
+- `production`
+- `production_materials`
+
+The SQL schema must include foreign keys and the code identifiers used by the
+application:
+
+- Supplier: `supplier_code`
+- Raw material: `raw_code`
+- Product: `product_code` and `product_id`
+- Production: `production_id` and `quantity_produced`
+
+Optional columns such as `created_at` and `updated_at` are detected by the
+application, but they are recommended for audit and change tracking.
 
 ### 3. Configure Database Connection
 
@@ -101,7 +121,7 @@ Edit `connection.php`:
 $host = 'localhost';
 $username = 'your_username';
 $password = 'your_password';
-$database = 'ff_enterprise';
+$database = 'ffenterprise';
 
 $condb = mysqli_connect($host, $username, $password, $database);
 
@@ -139,13 +159,13 @@ location / {
 
 Open your browser and navigate to:
 ```
-http://localhost/ff-enterprise/
+http://localhost/SmartFreeze_Intelligent_Frozen_Food_Inventory_System/
 ```
 
 ## 📁 Project Structure
 
 ```
-ff-enterprise/
+SmartFreeze_Intelligent_Frozen_Food_Inventory_System/
 ├── index.php                           # Dashboard/Home page
 ├── connection.php                      # Database configuration
 ├── header.php                          # Common header template
@@ -185,10 +205,7 @@ ff-enterprise/
 │   ├── stock-diagnostic.php            # Stock troubleshooting tool
 │   └── stock-status.php                # Stock overview
 │
-└── assets/
-    ├── css/                            # Stylesheets
-    ├── js/                             # JavaScript files
-    └── images/                         # Images and icons
+└── `header.php` and page PHP files contain embedded CSS and JavaScript
 ```
 
 ## 🗄️ Database Schema
@@ -307,7 +324,7 @@ This ensures accurate, real-time stock levels without manual updates.
 
 Run the diagnostic tool:
 ```
-http://localhost/ff-enterprise/stock-diagnostic.php
+http://localhost/SmartFreeze_Intelligent_Frozen_Food_Inventory_System/stock-diagnostic.php
 ```
 
 This will identify if:
@@ -317,34 +334,37 @@ This will identify if:
 
 ### Common Issues
 
-**Issue**: "Unknown column 'email' in field list"
-- **Solution**: Remove `email` from supplier queries or add column to database
-
 **Issue**: Product stock not updating during production
-- **Solution**: Check `product-produce.php` line 108-111, ensure it uses `product_code` not `product_id`
+- **Solution**: Confirm `product-produce.php` updates `product.quantity` using
+  `product_code`, and verify that the production transaction committed
+  successfully
 
 **Issue**: Raw material stock calculation incorrect
-- **Solution**: Verify the query uses the dynamic calculation formula (see Stock Calculation System above)
+- **Solution**: Verify supply and production records exist, then compare the
+  totals used in Stock Calculation System. The application should not maintain
+  a separate raw-material stock balance column.
+
+**Issue**: Database connection returns HTTP 503
+- **Solution**: Confirm MySQL is running, database `ffenterprise` exists,
+  `DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `DB_DATABASE`, and `DB_PORT` in
+  `connection.php` are correct, and the configured user has table permissions.
 
 ## 🔄 Recent Updates
 
-### Stock System Fix (2025-01-21)
-- ✅ Fixed product stock update in production process
-- ✅ Corrected product_id → product_code in UPDATE query
-- ✅ Implemented dynamic stock calculation for raw materials
-- ✅ Added stock diagnostic tool
+### Inventory and Security Fix (2026-12-08)
+- ✅ Replaced cartesian stock joins with independent supply and usage totals
+- ✅ Corrected raw-material stock calculations across production, formula,
+  stock, supply, and update screens
+- ✅ Added CSRF protection and POST validation for formula updates
+- ✅ Changed product deletion from GET to POST and added CSRF validation
+- ✅ Validated production quantities before processing
+- ✅ Added a missing `SERVER_NAME` guard for database environment detection
 
-### UI Enhancements (2025-01-21)
-- ✅ Replaced all plain alerts with SweetAlert2
-- ✅ Added beautiful confirmation dialogs
-- ✅ Enhanced success/error messages with details
-- ✅ Improved form validation feedback
-
-### Supplier Management (2025-01-21)
-- ✅ Added dependency checking before deletion
-- ✅ Force delete option with cascade
-- ✅ Beautiful deletion confirmations
-- ✅ Enhanced update form with change detection
+### Existing Platform Improvements
+- ✅ Added SweetAlert2 confirmations and success/error dialogs
+- ✅ Added prepared statements and server-side input validation
+- ✅ Added dependency checking and controlled force-delete workflows
+- ✅ Added dynamic raw-material stock calculations and stock diagnostics
 
 ## 📝 Best Practices
 
