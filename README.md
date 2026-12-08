@@ -419,10 +419,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - Bootstrap concepts for responsive design
 - PHP & MySQL communities
 
-## 📞 Support
-
-For support, email support@ff-enterprise.com or open an issue in the repository.
-
 ## 🔮 Future Enhancements
 
 - [ ] User authentication and role management
