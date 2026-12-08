@@ -287,6 +287,11 @@ WHERE:
 
 This ensures accurate, real-time stock levels without manual updates.
 
+The Stock Status dashboard can export the current report as a UTF-8 CSV file.
+Search, stock-level filters, and sort order are carried into the export. The
+report includes material codes, units, supplied and used totals, current
+balance, and stock status.
+
 ### Production Process
 
 1. User selects product and quantity
@@ -352,6 +357,8 @@ This will identify if:
 ## 🔄 Recent Updates
 
 ### Inventory and Security Fix (2026-12-08)
+- ✅ Added filtered CSV export to the stock dashboard, including spreadsheet
+  formula-injection protection for text fields
 - ✅ Replaced cartesian stock joins with independent supply and usage totals
 - ✅ Corrected raw-material stock calculations across production, formula,
   stock, supply, and update screens
