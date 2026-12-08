@@ -13,10 +13,14 @@ if (mysqli_connect_errno()) {
 }
 
 // Get filter parameters with proper sanitization
-$search_term = isset($_GET['search']) ? trim($_GET['search']) : '';
-$stock_filter = isset($_GET['stock_filter']) ? trim($_GET['stock_filter']) : 'all';
-$sort_by = isset($_GET['sort_by']) ? trim($_GET['sort_by']) : 'name';
-$sort_order = isset($_GET['sort_order']) ? trim($_GET['sort_order']) : 'ASC';
+$search_term = isset($_GET['search']) && is_string($_GET['search']) ? trim($_GET['search']) : '';
+$stock_filter = isset($_GET['stock_filter']) && is_string($_GET['stock_filter'])
+    ? trim($_GET['stock_filter'])
+    : 'all';
+$sort_by = isset($_GET['sort_by']) && is_string($_GET['sort_by']) ? trim($_GET['sort_by']) : 'name';
+$sort_order = isset($_GET['sort_order']) && is_string($_GET['sort_order'])
+    ? strtoupper(trim($_GET['sort_order']))
+    : 'ASC';
 
 // Validate sort parameters (whitelist)
 $allowed_sorts = ['name', 'supplied', 'used', 'balance'];
@@ -227,6 +231,11 @@ $safe_search = htmlspecialchars($search_term, ENT_QUOTES, 'UTF-8');
             box-shadow: 0 10px 30px rgba(0,0,0,0.1);
             backdrop-filter: blur(10px);
             margin-bottom: 20px;
+        }
+
+        .export-form {
+            margin-top: 12px;
+            text-align: right;
         }
 
         .controls-grid {
@@ -629,6 +638,13 @@ $safe_search = htmlspecialchars($search_term, ENT_QUOTES, 'UTF-8');
                     
                     <button type="submit" class="btn btn-primary">Filter</button>
                 </div>
+            </form>
+            <form method="GET" action="stock-export.php" class="export-form">
+                <input type="hidden" name="search" value="<?php echo $safe_search; ?>">
+                <input type="hidden" name="stock_filter" value="<?php echo htmlspecialchars($stock_filter, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="sort_by" value="<?php echo htmlspecialchars($sort_by, ENT_QUOTES, 'UTF-8'); ?>">
+                <input type="hidden" name="sort_order" value="<?php echo htmlspecialchars($sort_order, ENT_QUOTES, 'UTF-8'); ?>">
+                <button type="submit" class="btn btn-primary">Export CSV</button>
             </form>
         </div>
 
